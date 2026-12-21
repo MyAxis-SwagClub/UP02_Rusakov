@@ -2,9 +2,9 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  StartupUri="MainWindow.xaml">
  <Application.Resources>
-  <SolidColorBrush x:Key="Ink" Color="#202D29"/>
-  <SolidColorBrush x:Key="Green" Color="#1B5E49"/>
-  <SolidColorBrush x:Key="Line" Color="#D8E2DB"/>
+  <SolidColorBrush x:Key="Ink" Color="#191F3B"/>
+  <SolidColorBrush x:Key="Green" Color="#3444A3"/>
+  <SolidColorBrush x:Key="Line" Color="#D7DDF2"/>
   <Style TargetType="Window">
    <Setter Property="FontFamily" Value="Segoe UI"/><Setter Property="FontSize" Value="14"/>
    <Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="Background" Value="#F4F6F1"/>
