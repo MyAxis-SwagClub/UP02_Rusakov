@@ -58,6 +58,9 @@ public partial class MainWindow : Window
         Feedback.Text = message;
     }
 
+    private async void Reset_Click(object sender, RoutedEventArgs e) =>
+        await Run(() => LoadCatalog(resetFilters: true));
+
     private async void Filter_Click(object sender, RoutedEventArgs e) => await Run(async () =>
     {
         await LoadCategories();
@@ -78,11 +81,16 @@ public partial class MainWindow : Window
         if (resetFilters)
         {
             SearchBox.Clear();
+            StockOnly.IsChecked = false;
+            SortBox.SelectedIndex = 0;
             MinPriceBox.Clear();
             MaxPriceBox.Clear();
             CategoryFilter.SelectedIndex = 0;
         }
         var query = new List<string>();
+        if (StockOnly.IsChecked == true) query.Add("inStock=true");
+        if (SortBox.SelectedItem is ComboBoxItem { Tag: string sort })
+            query.Add("sort=" + sort);
         if (!string.IsNullOrWhiteSpace(SearchBox.Text)) query.Add("search=" + Uri.EscapeDataString(SearchBox.Text.Trim()));
         if (CategoryFilter.SelectedItem is Category { Id: > 0 } filter) query.Add($"categoryId={filter.Id}");
         AddPriceFilter(MinPriceBox.Text, "minPrice", query);
