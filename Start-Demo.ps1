@@ -13,7 +13,7 @@ try {
     dotnet build Desktop
     if ($LASTEXITCODE -ne 0) { throw 'WPF build failed.' }
 
-    $serverDll = Join-Path $PSScriptRoot 'Api/bin/Debug/net9.0/MarketplaceApi.dll'
+    $serverDll = Join-Path $PSScriptRoot 'Api/bin/Debug/net11.0/MarketplaceApi.dll'
     $apiProcess = Start-Process -FilePath 'dotnet' -ArgumentList "`"$serverDll`" --urls $env:MARKET_API_URL" -WindowStyle Hidden -PassThru
     $ready = $false
     for ($attempt = 0; $attempt -lt 40 -and -not $apiProcess.HasExited; $attempt++) {
@@ -26,7 +26,7 @@ try {
     }
     if (-not $ready -or $apiProcess.HasExited) { throw 'API startup failed. Check the port or start the API manually.' }
 
-    $desktopDll = Join-Path $PSScriptRoot 'Desktop/bin/Debug/net9.0-windows/MarketplaceDesktop.dll'
+    $desktopDll = Join-Path $PSScriptRoot 'Desktop/bin/Debug/net11.0-windows/MarketplaceDesktop.dll'
     dotnet $desktopDll
     if ($LASTEXITCODE -ne 0) { throw 'The WPF process exited with an error.' }
 } finally {

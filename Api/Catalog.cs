@@ -18,17 +18,30 @@ static class Catalog
 
     public static void Map(WebApplication app, RouteGroupBuilder customer, RouteGroupBuilder admin, Database db)
     {
-        app.MapGet("/api/products", (string? search, int? categoryId, decimal? minPrice, decimal? maxPrice) =>
+        app.MapGet("/api/products", (string? search, int? categoryId, decimal? minPrice, decimal? maxPrice,
+            bool? inStock, string? sort) =>
         {
             long? min = minPrice is null ? null : Cents(minPrice.Value, allowZero: true);
             long? max = maxPrice is null ? null : Cents(maxPrice.Value, allowZero: true);
             if (min > max) throw new ApiError(400, "Минимальная цена выше максимальной.");
-            return Results.Ok(db.Read(sql => sql.Query(ProductSelect + """
+            if (sort is not (null or "price" or "expensive" or "rating"))
+                throw new ApiError(400, "Неизвестный порядок сортировки.");
+            var products = db.Read(sql => sql.Query(ProductSelect + """
                  WHERE (? IS NULL OR p.category_id=?) AND (? IS NULL OR p.price_cents>=?)
                    AND (? IS NULL OR p.price_cents<=?) ORDER BY p.id
                 """, categoryId, categoryId, min, min, max, max)
                 .Where(row => row.Text("name").Contains((search ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
-                .Select(MapProduct).ToArray()));
+                .Select(MapProduct).ToArray());
+            IEnumerable<ProductView> result = products;
+            if (inStock == true)
+                result = result.Where(p => p.Available && p.Stock > 0);
+            return Results.Ok(sort switch
+            {
+                "price" => result.OrderBy(p => p.Price),
+                "expensive" => result.OrderByDescending(p => p.Price),
+                "rating" => result.OrderByDescending(p => p.Rating),
+                _ => result
+            });
         });
         app.MapGet("/api/products/{id:int}", (int id) => Results.Ok(db.Read(sql => Product(sql, id))));
         app.MapGet("/api/categories", () => Results.Ok(db.Read(sql =>
