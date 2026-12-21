@@ -8,9 +8,9 @@ try {
     if (-not $env:Market__Database) { $env:Market__Database = Join-Path $PSScriptRoot 'data/market.db' }
     $env:MARKET_API_URL = "http://127.0.0.1:$Port"
 
-    dotnet build Api
+    dotnet build Api --disable-build-servers -m:1
     if ($LASTEXITCODE -ne 0) { throw 'API build failed.' }
-    dotnet build Desktop
+    dotnet build Desktop --disable-build-servers -m:1
     if ($LASTEXITCODE -ne 0) { throw 'WPF build failed.' }
 
     $serverDll = Join-Path $PSScriptRoot 'Api/bin/Debug/net11.0/MarketplaceApi.dll'
