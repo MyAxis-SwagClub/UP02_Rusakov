@@ -80,7 +80,18 @@ with tempfile.TemporaryDirectory() as tmp:
             update(**change)
             assert len(call('products?inStock=true'))==3
             call('orders',buy,user,error=409)
-        assert count == 40
+        # Смена остатка и статуса не добавляет строк. Возврат прежней цены добавляет.
+        def prices():
+            return [x['price'] for x in call('products/4/prices')]
+        assert prices() == [300, 600.01, 300]
+        call('products/99999/prices', error=404)
+        call('admin/products/4',dict(prod,price=111),user,'PUT',403)
+        assert prices() == [300, 600.01, 300]
+        update(price=250)
+        update(price=250,stock=15)
+        assert prices() == [250, 300, 600.01, 300]
+        assert call('orders/1',token=user)['items'][0]['unitPrice']==300
+        assert count == 48
         print(count,'HTTP checks OK')
     finally:
         server.terminate()
