@@ -1,4 +1,4 @@
-// Запросы к каталогу и хронология цен. Пользовательские значения передаются параметрами.
+// Запросы к каталогу. Пользовательские значения передаются параметрами.
 static class ProductSearch
 {
     public static void Map(WebApplication app, Database db)
@@ -35,19 +35,5 @@ static class ProductSearch
                 .Where(row => words.All(word => row.Text("name").Contains(word, StringComparison.OrdinalIgnoreCase)))
                 .Select(Catalog.MapProduct).ToArray()));
         });
-
-        app.MapGet("/api/products/{id:int}/prices", (int id) => Results.Ok(db.Read(sql =>
-        {
-            var rows = sql.Query("""
-                SELECT recorded_at,price_cents FROM price_history
-                WHERE product_id=? ORDER BY id DESC LIMIT 10
-                """, id);
-            if (rows.Count == 0) throw new ApiError(404, "Товар не найден.");
-            return rows.Select(row => new
-            {
-                recordedAt = row.Text("recorded_at"),
-                price = row.Long("price_cents") / 100m
-            }).ToArray();
-        })));
     }
 }

@@ -82,18 +82,6 @@
         </Border>
         <TextBlock Text="{Binding Name}" FontSize="23" FontWeight="Bold" TextWrapping="Wrap" Margin="0,10,0,4"/>
         <TextBlock Text="{Binding PriceText}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Green}"/>
-        <Expander x:Name="PricePanel" Header="История цен" Margin="0,8,0,5">
-         <Border Background="#EFF7F5" Padding="12,8" CornerRadius="8" Margin="0,6,0,0">
-          <ItemsControl x:Name="PriceEntries">
-           <ItemsControl.ItemTemplate><DataTemplate>
-            <DockPanel Margin="0,3">
-             <TextBlock DockPanel.Dock="Right" Text="{Binding Amount}" FontWeight="SemiBold"/>
-             <TextBlock Text="{Binding Date}" Foreground="#435F5C"/>
-            </DockPanel>
-           </DataTemplate></ItemsControl.ItemTemplate>
-          </ItemsControl>
-         </Border>
-        </Expander>
         <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,7,0,5"/>
         <TextBlock Text="{Binding AvailabilityText}"/><TextBlock Text="{Binding PackText}"/>
         <TextBlock Text="{Binding RatingText}" Margin="0,4,0,8"/>

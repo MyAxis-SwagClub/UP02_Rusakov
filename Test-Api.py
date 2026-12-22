@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
             if server.poll()!=None: raise RuntimeError('API stopped')
             try: urlopen(url,timeout=.5).close();break
             except OSError: time.sleep(.1)
-        # Шесть дополнительных запросов для таблицы 3 отчёта.
+        # Границы цены, порядок и наличие товаров.
         cases = [
             ('categoryId=2&minPrice=190&maxPrice=300&sort=price', [(2, 190), (4, 300)]),
             ('minPrice=300&maxPrice=300', [(4, 300)]),
@@ -80,21 +80,10 @@ with tempfile.TemporaryDirectory() as tmp:
             update(**change)
             assert len(call('products?inStock=true'))==3
             call('orders',buy,user,error=409)
-        # Смена остатка и статуса не добавляет строк. Возврат прежней цены добавляет.
-        def prices():
-            return [x['price'] for x in call('products/4/prices')]
-        assert prices() == [300, 600.01, 300]
-        call('products/99999/prices', error=404)
-        call('admin/products/4',dict(prod,price=111),user,'PUT',403)
-        assert prices() == [300, 600.01, 300]
-        update(price=250)
-        update(price=250,stock=15)
-        assert prices() == [250, 300, 600.01, 300]
-        assert call('orders/1',token=user)['items'][0]['unitPrice']==300
         from urllib.parse import quote
         assert [x['id'] for x in call('products?search='+quote('РУЧЕК   набор'))] == [4]
         assert call('products?search='+quote('ручек лампа')) == []
-        assert count == 50
+        assert count == 42
         print(count,'HTTP checks OK')
     finally:
         server.terminate()

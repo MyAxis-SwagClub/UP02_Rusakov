@@ -51,23 +51,6 @@ INSERT OR IGNORE INTO products VALUES
 INSERT OR IGNORE INTO pickup_points VALUES
  (1,'Центральный','Москва, ул. Арбат, 12',1),(2,'Северный','Москва, ул. Лесная, 5',1);
 
--- Первое открытие существующей базы фиксирует только текущую цену.
-CREATE TABLE IF NOT EXISTS price_history (
- id INTEGER PRIMARY KEY,
- product_id INTEGER NOT NULL REFERENCES products(id),
- price_cents INTEGER NOT NULL CHECK(price_cents > 0),
- recorded_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
-);
-CREATE INDEX IF NOT EXISTS history_by_product ON price_history(product_id,id DESC);
-INSERT INTO price_history(product_id,price_cents)
-SELECT p.id,p.price_cents FROM products p
-WHERE NOT EXISTS (SELECT 1 FROM price_history h WHERE h.product_id=p.id);
-CREATE TRIGGER IF NOT EXISTS record_initial_price AFTER INSERT ON products
-BEGIN
- INSERT INTO price_history(product_id,price_cents) VALUES(NEW.id,NEW.price_cents);
-END;
-CREATE TRIGGER IF NOT EXISTS record_price_change AFTER UPDATE OF price_cents ON products
-WHEN NEW.price_cents <> OLD.price_cents
-BEGIN
- INSERT INTO price_history(product_id,price_cents) VALUES(NEW.id,NEW.price_cents);
-END;
+-- Существующие базы сохраняют прежние записи, новые цены в журнал больше не пишутся.
+DROP TRIGGER IF EXISTS record_initial_price;
+DROP TRIGGER IF EXISTS record_price_change;

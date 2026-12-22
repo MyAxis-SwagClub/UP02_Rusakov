@@ -117,17 +117,8 @@ public partial class MainWindow : Window
         ProductPane.Visibility = Visible(product is not null);
         Reviews.ItemsSource = null;
         if (product is null) return;
-        PriceEntries.ItemsSource = null;
-        var priceTask = api.Get<PricePoint[]>($"products/{product.Id}/prices");
-        var reviewTask = api.Get<Review[]>($"products/{product.Id}/reviews");
-        await Task.WhenAll(priceTask, reviewTask);
-        var reviews = await reviewTask;
+        var reviews = await api.Get<Review[]>($"products/{product.Id}/reviews");
         if (!ReferenceEquals(CatalogList.SelectedItem, product)) return;
-        var prices = await priceTask;
-        PriceEntries.ItemsSource = prices;
-        PricePanel.Header = prices.Length > 1
-            ? $"История цен   ·   Ранее {prices[1].Price:N2} ₽"
-            : "История цен   ·   Начальная цена";
         Reviews.ItemsSource = reviews;
         EmptyReviews.Visibility = Visible(reviews.Length == 0);
     }
