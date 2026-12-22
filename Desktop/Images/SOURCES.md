@@ -1,3 +1,14 @@
+# Фотографии GG.MOW
+
+| Файл | Автор и источник | Условия использования |
+| --- | --- | --- |
+| calc.jpg | [Piotr433, Casio FX-502P](https://commons.wikimedia.org/wiki/File:Casio_FX-502P.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| clips.jpg | [Malubame, Paper-clips colored](https://commons.wikimedia.org/wiki/File:Paper-clips_colored.JPG) | Общественное достояние |
+| lamp.jpg | [CATMANUM, Anglepoise1227](https://commons.wikimedia.org/wiki/File:Anglepoise1227.jpg) | Общественное достояние |
+| pens.jpg | [Bill Bradford, Lamy Fountain Pens](https://commons.wikimedia.org/wiki/File:Lamy_Fountain_Pens.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), версия Wikimedia шириной 960 пикселей |
+
+Снимки ниже оставлены для совместимости с базами предыдущей версии.
+
 # Фотографии каталога
 
 | Файл | Автор и источник | Лицензия | Изменения |

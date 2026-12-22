@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory() as tmp:
         call('favorites/1',{},user,'PUT')
         call('favorites/1/move-to-cart',{},user)
         assert call('cart',token=user)['total']==350
-        call('products/1/review',dict(rating=5,comment='Хорошая кружка'),user,'PUT')
+        call('products/1/review',dict(rating=5,comment='Удобный калькулятор'),user,'PUT')
         assert call('products?sort=rating')[0]['rating']==5
         buy=dict(productId=4,quantity=2,method='Delivery',address='Москва, ул. Лесная, 1')
         call('orders',buy,user,error=400)
@@ -91,7 +91,10 @@ with tempfile.TemporaryDirectory() as tmp:
         update(price=250,stock=15)
         assert prices() == [250, 300, 600.01, 300]
         assert call('orders/1',token=user)['items'][0]['unitPrice']==300
-        assert count == 48
+        from urllib.parse import quote
+        assert [x['id'] for x in call('products?search='+quote('РУЧЕК   набор'))] == [4]
+        assert call('products?search='+quote('ручек лампа')) == []
+        assert count == 50
         print(count,'HTTP checks OK')
     finally:
         server.terminate()

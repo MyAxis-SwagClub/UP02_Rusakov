@@ -117,3 +117,9 @@ static class OrderStatuses
 
     public static string Label(string status) => Options.FirstOrDefault(c => c.Value == status)?.Label ?? status;
 }
+
+record PricePoint(DateTimeOffset RecordedAt, decimal Price)
+{
+    public string Date => RecordedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm");
+    public string Amount => $"{Price:N2} ₽";
+}
