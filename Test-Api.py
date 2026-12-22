@@ -2,6 +2,8 @@ import json, os, subprocess, tempfile, time, socket
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from pathlib import Path
+if not __debug__:
+    raise RuntimeError('Run tests without -O')
 os.chdir(Path(__file__).parent)
 with socket.socket() as sock:
     sock.bind(('127.0.0.1',0))
@@ -31,6 +33,18 @@ with tempfile.TemporaryDirectory() as tmp:
             if server.poll()!=None: raise RuntimeError('API stopped')
             try: urlopen(url,timeout=.5).close();break
             except OSError: time.sleep(.1)
+        # Шесть дополнительных запросов для таблицы 3 отчёта.
+        cases = [
+            ('categoryId=2&minPrice=190&maxPrice=300&sort=price', [(2, 190), (4, 300)]),
+            ('minPrice=300&maxPrice=300', [(4, 300)]),
+            ('minPrice=301&maxPrice=349', []),
+            ('categoryId=2&sort=expensive', [(4, 300), (2, 190)]),
+            ('inStock=true&sort=price', [(2, 190), (4, 300), (1, 350), (3, 650)]),
+        ]
+        for query, expected in cases:
+            actual = [(item['id'], item['price']) for item in call('products?' + query)]
+            assert actual == expected, (query, expected, actual)
+        call('products?minPrice=301&maxPrice=300', error=400)
         assert len(call('products'))==4
         call('cart',error=401)
         creds=dict(login='tester',password=pw)
@@ -66,6 +80,7 @@ with tempfile.TemporaryDirectory() as tmp:
             update(**change)
             assert len(call('products?inStock=true'))==3
             call('orders',buy,user,error=409)
+        assert count == 40
         print(count,'HTTP checks OK')
     finally:
         server.terminate()
