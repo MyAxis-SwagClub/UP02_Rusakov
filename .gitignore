@@ -6,3 +6,17 @@ data/
 *.db
 *.db-shm
 *.db-wal
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.log
+*.sqlite
+*.sqlite3
+*.pfx
+*.pem
+*.key
+*.suo
+.idea/
+.vscode/
