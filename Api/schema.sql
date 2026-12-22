@@ -42,12 +42,12 @@ CREATE VIEW IF NOT EXISTS order_totals AS
  SELECT order_id,SUM(quantity*unit_price_cents) AS total_cents FROM order_items GROUP BY order_id;
 CREATE INDEX IF NOT EXISTS orders_owner ON orders(user_id, created_at);
 CREATE INDEX IF NOT EXISTS reviews_product ON reviews(product_id);
-INSERT OR IGNORE INTO categories VALUES (1,'Для дома'),(2,'Канцелярия'),(3,'Аксессуары');
+INSERT OR IGNORE INTO categories VALUES (1,'Техника'),(2,'Канцелярия'),(3,'Освещение');
 INSERT OR IGNORE INTO products VALUES
- (1,'Керамическая кружка','Матовая кружка из керамики, 350 мл.',1,35000,'mug.jpg',18,1,1),
- (2,'Набор карандашей','Графитовые карандаши HB для записей и рисунков.',2,19000,'pencils.jpg',30,6,1),
- (3,'Хлопковый шопер','Плотная ткань и длинные ручки.',3,65000,'bag.jpg',12,1,1),
- (4,'Блокнот в точку','Компактный блокнот A5, 80 листов.',2,30000,'notebook.jpg',25,1,1);
+ (1,'Калькулятор Casio','Карманный научный калькулятор FX-502P для занятий и расчётов.',1,35000,'calc.jpg',18,1,1),
+ (2,'Цветные скрепки','Скрепки с цветным покрытием для сортировки конспектов и документов.',2,19000,'clips.jpg',30,50,1),
+ (3,'Настольная лампа','Лампа с шарнирной стойкой. Положение плафона можно менять.',3,65000,'lamp.jpg',12,1,1),
+ (4,'Набор перьевых ручек','Четыре ручки с разной толщиной пера для записей и эскизов.',2,30000,'pens.jpg',25,4,1);
 INSERT OR IGNORE INTO pickup_points VALUES
  (1,'Центральный','Москва, ул. Арбат, 12',1),(2,'Северный','Москва, ул. Лесная, 5',1);
 

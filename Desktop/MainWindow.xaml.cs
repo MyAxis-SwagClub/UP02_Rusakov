@@ -97,6 +97,8 @@ public partial class MainWindow : Window
         AddPriceFilter(MaxPriceBox.Text, "maxPrice", query);
         var products = await api.Get<Product[]>("products" + (query.Count == 0 ? "" : "?" + string.Join("&", query)));
         var currentId = selectedId ?? (CatalogList.SelectedItem as Product)?.Id;
+        ResultCount.Text = products.Length == 0 ? "Ничего не найдено. Измените условия поиска."
+            : $"Найдено товаров: {products.Length}    ·    В наличии: {products.Count(p => p.CanBuy)}";
         CatalogList.ItemsSource = products;
         CatalogList.SelectedItem = products.FirstOrDefault(p => p.Id == currentId) ?? products.FirstOrDefault();
         await LoadProduct();
@@ -115,8 +117,17 @@ public partial class MainWindow : Window
         ProductPane.Visibility = Visible(product is not null);
         Reviews.ItemsSource = null;
         if (product is null) return;
-        var reviews = await api.Get<Review[]>($"products/{product.Id}/reviews");
+        PriceEntries.ItemsSource = null;
+        var priceTask = api.Get<PricePoint[]>($"products/{product.Id}/prices");
+        var reviewTask = api.Get<Review[]>($"products/{product.Id}/reviews");
+        await Task.WhenAll(priceTask, reviewTask);
+        var reviews = await reviewTask;
         if (!ReferenceEquals(CatalogList.SelectedItem, product)) return;
+        var prices = await priceTask;
+        PriceEntries.ItemsSource = prices;
+        PricePanel.Header = prices.Length > 1
+            ? $"История цен   ·   Ранее {prices[1].Price:N2} ₽"
+            : "История цен   ·   Начальная цена";
         Reviews.ItemsSource = reviews;
         EmptyReviews.Visibility = Visible(reviews.Length == 0);
     }
