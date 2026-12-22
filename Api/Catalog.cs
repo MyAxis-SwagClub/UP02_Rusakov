@@ -2,7 +2,7 @@ using System.Security.Claims;
 
 static class Catalog
 {
-    private const string ProductSelect = """
+    internal const string ProductSelect = """
         SELECT p.*,c.name AS category,COALESCE((SELECT AVG(r.rating) FROM reviews r WHERE r.product_id=p.id),0) AS rating,
         (SELECT COUNT(*) FROM reviews r WHERE r.product_id=p.id) AS review_count
         FROM products p JOIN categories c ON c.id=p.category_id
@@ -18,31 +18,7 @@ static class Catalog
 
     public static void Map(WebApplication app, RouteGroupBuilder customer, RouteGroupBuilder admin, Database db)
     {
-        app.MapGet("/api/products", (string? search, int? categoryId, decimal? minPrice, decimal? maxPrice,
-            bool? inStock, string? sort) =>
-        {
-            long? min = minPrice is null ? null : Cents(minPrice.Value, allowZero: true);
-            long? max = maxPrice is null ? null : Cents(maxPrice.Value, allowZero: true);
-            if (min > max) throw new ApiError(400, "Минимальная цена выше максимальной.");
-            if (sort is not (null or "price" or "expensive" or "rating"))
-                throw new ApiError(400, "Неизвестный порядок сортировки.");
-            var products = db.Read(sql => sql.Query(ProductSelect + """
-                 WHERE (? IS NULL OR p.category_id=?) AND (? IS NULL OR p.price_cents>=?)
-                   AND (? IS NULL OR p.price_cents<=?) ORDER BY p.id
-                """, categoryId, categoryId, min, min, max, max)
-                .Where(row => row.Text("name").Contains((search ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
-                .Select(MapProduct).ToArray());
-            IEnumerable<ProductView> result = products;
-            if (inStock == true)
-                result = result.Where(p => p.Available && p.Stock > 0);
-            return Results.Ok(sort switch
-            {
-                "price" => result.OrderBy(p => p.Price),
-                "expensive" => result.OrderByDescending(p => p.Price),
-                "rating" => result.OrderByDescending(p => p.Rating),
-                _ => result
-            });
-        });
+        ProductSearch.Map(app, db);
         app.MapGet("/api/products/{id:int}", (int id) => Results.Ok(db.Read(sql => Product(sql, id))));
         app.MapGet("/api/categories", () => Results.Ok(db.Read(sql =>
             sql.Query("SELECT * FROM categories ORDER BY id").Select(r => new { id = r.Int("id"), name = r.Text("name") }).ToArray())));
@@ -169,7 +145,7 @@ static class Catalog
         return string.IsNullOrEmpty(value) || value.Length > max ? throw new ApiError(400, error) : value;
     }
 
-    private static long Cents(decimal value, bool allowZero = false)
+    internal static long Cents(decimal value, bool allowZero = false)
     {
         if (value < 0 || (!allowZero && value == 0) || value > 1_000_000 || decimal.Round(value, 2) != value)
             throw new ApiError(400, "Укажите корректную цену с точностью до копеек.");
